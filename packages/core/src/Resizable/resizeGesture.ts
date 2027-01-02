@@ -75,6 +75,7 @@ export interface ResizeGesturePointerEvent {
 /** The fields of a key event the gesture reads (native or React). */
 export interface ResizeGestureKeyEvent {
   readonly key: string;
+  readonly repeat?: boolean;
   readonly shiftKey: boolean;
   readonly altKey: boolean;
   readonly ctrlKey: boolean;
@@ -379,7 +380,10 @@ export function createResizeGesture(
         }
         case 'Enter': {
           event.preventDefault();
-          if (state.collapsible) {
+          // A held Enter is one press: its auto-repeats must not toggle the
+          // region open and closed for as long as the key is down. Held
+          // arrows still resize, so only Enter drops repeats.
+          if (!event.repeat && state.collapsible) {
             toggleCollapse(model);
           }
           break;
